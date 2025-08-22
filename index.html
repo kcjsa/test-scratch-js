@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ScratchJS RPG</title>
+<!-- GitHub から scratch-js を直接読み込む -->
+<script src="https://raw.githubusercontent.com/kcjsa/scratch-js/main/scratchjs.js"></script>
+<style>
+    body { margin:0; overflow:hidden; }
+    canvas { background:#88cc88; display:block; margin:auto; }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="800" height="600"></canvas>
+<script>
+// 定数
+$$PLAYER_IMG = 'player.png';
+$$ENEMY_IMG = 'enemy.png';
+$$ITEM_IMG = 'item.png';
+
+// ステージ
+stage = $stage('gameCanvas');
+
+// スプライト作成
+player = $createSprite($$PLAYER_IMG, 100, 500);
+enemy = $createSprite($$ENEMY_IMG, 500, 500);
+item = $createSprite($$ITEM_IMG, 300, 500);
+
+// プレイヤーステータス
+player.hp = 100;
+player.score = 0;
+
+// キー操作
+keys = {};
+window.addEventListener('keydown', e => keys[e.key] = true);
+window.addEventListener('keyup', e => keys[e.key] = false);
+
+// 緑旗イベント
+stage.$onGreenFlag(()=>{
+    // 永遠ループ
+    $forever(()=>{
+        // プレイヤー移動
+        if(keys['ArrowLeft']) player.$move(-4,0);
+        if(keys['ArrowRight']) player.$move(4,0);
+        if(keys['ArrowUp']) player.$move(0,-4);
+        if(keys['ArrowDown']) player.$move(0,4);
+
+        // 衝突判定（敵）
+        if(Math.abs(player.x - enemy.x)<50 && Math.abs(player.y - enemy.y)<50){
+            player.hp -= 1;
+            $say(player, 'HP: '+player.hp);
+        }
+
+        // 衝突判定（アイテム）
+        if(Math.abs(player.x - item.x)<50 && Math.abs(player.y - item.y)<50){
+            player.score += 10;
+            $say(player, 'Score: '+player.score);
+            item.$hide();
+        }
+    });
+});
+
+// スタート
+stage.$start();
+</script>
+</body>
+</html>
